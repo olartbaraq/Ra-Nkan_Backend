@@ -40,7 +40,7 @@ func (j *JWTToken) CreateToken(userID int64, isAdmin bool, ttl time.Duration) (s
 	claims := jwtCustomClaim{
 		Id:        userID,
 		IsAdmin:   isAdmin,
-		ExpiresAt: time.Now().Add(ttl * time.Minute).Unix(),
+		ExpiresAt: time.Now().Add(ttl).Unix(),
 		Role:      role,
 	}
 

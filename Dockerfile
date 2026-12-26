@@ -1,6 +1,6 @@
 #Build stage
 
-FROM golang:1.21-alpine3.19 AS builder
+FROM golang:1.22-alpine3.19 AS builder
 WORKDIR /app
 COPY . .
 RUN go mod download
@@ -16,6 +16,7 @@ COPY --from=builder /app/main .
 COPY --from=builder /app/migrate ./migrate
 COPY app.env .
 COPY env.env .
+COPY rankan.png .
 COPY start.sh .
 RUN chmod +x /app/start.sh
 COPY wait-for.sh .

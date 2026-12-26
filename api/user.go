@@ -65,11 +65,11 @@ type DeleteUserParam struct {
 func (u User) router(server *Server) {
 	u.server = server
 	serverGroup := server.router.Group("/users")
-	serverGroup.GET("/allUsers", u.listUsers, AuthenticatedMiddleware())
-	serverGroup.PUT("/update", u.updateUser, AuthenticatedMiddleware())
-	serverGroup.PUT("/update_password", u.updatePassword, AuthenticatedMiddleware())
-	serverGroup.DELETE("/deactivate", u.deleteUser, AuthenticatedMiddleware())
-	serverGroup.GET("/profile", u.userProfile, AuthenticatedMiddleware())
+	serverGroup.GET("/allUsers", AuthenticatedMiddleware(), u.listUsers)
+	serverGroup.PUT("/update", AuthenticatedMiddleware(), u.updateUser)
+	serverGroup.PUT("/update_password", AuthenticatedMiddleware(), u.updatePassword)
+	serverGroup.DELETE("/deactivate", AuthenticatedMiddleware(), u.deleteUser)
+	serverGroup.GET("/profile", AuthenticatedMiddleware(), u.userProfile)
 	serverGroup.GET("/get_email", u.getUserEmail)
 	serverGroup.GET("/send_code_to_user", u.sendCodetoUser)
 	serverGroup.POST("/verify_code", u.verifyCode)
@@ -78,10 +78,9 @@ func (u User) router(server *Server) {
 //var VerificationCodes = make(map[int64]VerificationCode)
 
 type VerificationResponse struct {
-	UserID        int64
-	GeneratedCode string
-	ExpiresAt     time.Duration
-	Email         string
+	UserID    int64
+	ExpiresAt time.Duration
+	Email     string
 }
 
 func extractTokenFromRequest(ctx *gin.Context) (string, error) {
@@ -93,7 +92,7 @@ func extractTokenFromRequest(ctx *gin.Context) (string, error) {
 
 	// Expecting the header to be in the format "Bearer <token>"
 	headerParts := strings.Split(authorizationHeader, " ")
-	if len(headerParts) != 2 && strings.ToLower(headerParts[0]) != "bearer" {
+	if len(headerParts) != 2 || strings.ToLower(headerParts[0]) != "bearer" {
 		return "", errors.New("invalid token format")
 	}
 
@@ -209,18 +208,18 @@ func (u *User) deleteUser(ctx *gin.Context) {
 
 	id := DeleteUserParam{}
 
+	if err := ctx.ShouldBindJSON(&id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"Error": err.Error(),
+		})
+		return
+	}
+
 	if userId != id.ID {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"error": "Unauthorized: invalid token",
 		})
 		ctx.Abort()
-		return
-	}
-
-	if err := ctx.ShouldBindJSON(&id); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{
-			"Error": err.Error(),
-		})
 		return
 	}
 
@@ -402,16 +401,10 @@ func (u *User) getUserEmail(ctx *gin.Context) {
 		return
 	}
 
-	userResponse := UserResponse{
-		ID:        userEmail.ID,
-		Lastname:  userEmail.Lastname,
-		Firstname: userEmail.Firstname,
-		Email:     userEmail.Email,
-		Phone:     userEmail.Phone,
-		Address:   userEmail.Address,
-		IsAdmin:   userEmail.IsAdmin,
-		CreatedAt: userEmail.CreatedAt,
-		UpdatedAt: userEmail.UpdatedAt,
+	// This route is public, so it returns only what the verification code steps need.
+	userResponse := gin.H{
+		"id":    userEmail.ID,
+		"email": userEmail.Email,
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
@@ -565,10 +558,9 @@ func (u *User) sendCodetoUser(ctx *gin.Context) {
 	//fmt.Println("Email goroutine ended")
 
 	coderesponse := VerificationResponse{
-		UserID:        userGot.ID,
-		GeneratedCode: returnedCode,
-		ExpiresAt:     timeout,
-		Email:         userGot.Email,
+		UserID:    userGot.ID,
+		ExpiresAt: timeout,
+		Email:     userGot.Email,
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{

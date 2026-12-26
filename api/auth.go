@@ -23,7 +23,6 @@ type CreateUserParams struct {
 	Phone     string `json:"phone" binding:"required,len=11"`
 	Address   string `json:"address" binding:"required"`
 	Password  string `json:"password" binding:"required,passwordStrength"`
-	IsAdmin   bool   `json:"is_admin"`
 }
 
 type LoginUserParams struct {
@@ -86,7 +85,7 @@ func (a *Auth) register(ctx *gin.Context) {
 		Email:          strings.ToLower(user.Email),
 		Phone:          user.Phone,
 		Address:        user.Address,
-		IsAdmin:        user.IsAdmin,
+		IsAdmin:        false,
 		HashedPassword: hashedPassword,
 	}
 

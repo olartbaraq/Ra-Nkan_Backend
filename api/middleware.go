@@ -21,7 +21,7 @@ func AuthenticatedMiddleware() gin.HandlerFunc {
 
 		tokenSplit := strings.Split(token, " ")
 
-		if len(tokenSplit) != 2 && strings.ToLower(tokenSplit[0]) != "bearer" {
+		if len(tokenSplit) != 2 || strings.ToLower(tokenSplit[0]) != "bearer" {
 			ctx.JSON(http.StatusUnauthorized, gin.H{
 				"message": "Invalid token format",
 			})
@@ -32,7 +32,7 @@ func AuthenticatedMiddleware() gin.HandlerFunc {
 		userId, role, err := tokenManager.VerifyToken(tokenSplit[1])
 
 		if err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusUnauthorized, gin.H{
 				"Error":  err.Error(),
 				"status": "failed to verify token",
 			})

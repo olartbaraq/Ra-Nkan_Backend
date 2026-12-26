@@ -95,8 +95,8 @@ func (p Product) router(server *Server) {
 	p.server = server
 
 	serverGroup := server.router.Group("/products")
-	serverGroup.POST("/create_product_file", p.createProductByFile, AuthenticatedMiddleware())
-	serverGroup.POST("/create_product_url", p.createProductByUrl, AuthenticatedMiddleware())
+	serverGroup.POST("/create_product_file", AuthenticatedMiddleware(), p.createProductByFile)
+	serverGroup.POST("/create_product_url", AuthenticatedMiddleware(), p.createProductByUrl)
 	serverGroup.GET("/get_products_orders", p.getProductOrders)
 	serverGroup.GET("/get_product_by_id", p.getProductById)
 	serverGroup.GET("/get_products_by_name", p.getProductByName)
